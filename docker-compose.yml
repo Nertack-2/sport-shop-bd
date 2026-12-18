@@ -23,6 +23,10 @@ services:
       postgresdb:
         condition: service_healthy
     build: ./sport-shop-app
+    develop:
+      watch:
+        - action: rebuild
+          path: ./sport-shop-app
     container_name: sport-shop-app
     restart: unless-stopped
     env_file: ./.env
