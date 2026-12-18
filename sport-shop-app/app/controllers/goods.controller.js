@@ -245,3 +245,30 @@ exports.findBySport = (req, res) => {
       });
     });
 };
+
+// ===== ЛР13: постраничная выгрузка =====
+// GET /api/goods/paged?page=1&size=10
+exports.findAllPaged = async (req, res) => {
+  const page = parseInt(req.query.page) || 1;   // Default to page 1
+  const size = parseInt(req.query.size) || 10;  // Default to 10 items per page
+
+  const offset = (page - 1) * size;
+
+  try {
+    const { count, rows } = await Goods.findAndCountAll({
+      limit: size,
+      offset: offset,
+      order: [['id', 'ASC']],
+    });
+
+    res.json({
+      totalItems: count,
+      totalPages: Math.ceil(count / size),
+      currentPage: page,
+      items: rows,
+    });
+  } catch (error) {
+    console.error('Error fetching items:', error);
+    res.status(500).json({ message: 'Internal server error' });
+  }
+};
