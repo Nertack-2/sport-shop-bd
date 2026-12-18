@@ -27,6 +27,15 @@ app.get("/", (req, res) => {
   res.json({ message: "Welcome to sport-shop-app application." });
 });
 
+// routes
+require("./app/routes/goodsgroup.routes")(app);
+require("./app/routes/brand.routes")(app);
+require("./app/routes/goods.routes")(app);
+require("./app/routes/pricelist.routes")(app);
+require("./app/routes/pricelistgoods.routes")(app);
+require("./app/routes/purchase.routes")(app);
+require("./app/routes/purchasegoods.routes")(app);
+
 // set port, listen for requests
 const PORT = process.env.NODE_DOCKER_PORT || 8080;
 app.listen(PORT, () => {
