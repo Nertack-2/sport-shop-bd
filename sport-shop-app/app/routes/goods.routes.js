@@ -9,6 +9,9 @@ module.exports = app => {
   // Retrieve all Goods
   router.get("/", goods.findAll);
 
+  // Поиск товаров по виду спорта
+  router.get("/search/bysport", goods.findBySport);
+
   // Retrieve a single Goods with id
   router.get("/:id", goods.findOne);
 
@@ -20,6 +23,18 @@ module.exports = app => {
 
   // Delete all Goods
   router.delete("/", goods.deleteAll);
+
+  // Получить название категории товара (ЛР12)
+  router.get("/:id/goodsgroupname", goods.getGoodsGroupName);
+
+  // Получить категорию товара целиком (ЛР12)
+  router.get("/:id/goodsgroup", goods.getGoodsGroup);
+
+  // Получить бренд товара (ЛР12)
+  router.get("/:id/brand", goods.getBrand);
+
+  // Получить текущую (последнюю) цену товара (ЛР12)
+  router.get("/:id/price", goods.getCurrentPrice);
 
   app.use('/api/goods', router);
   console.log('router for /api/goods initialized');

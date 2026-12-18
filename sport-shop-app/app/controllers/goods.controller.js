@@ -138,3 +138,110 @@ exports.deleteAll = (req, res) => {
       });
     });
 };
+
+// ===== ЛР12: нестандартные запросы (raw query) =====
+const { QueryTypes } = require('sequelize');
+const GoodsGroup = db.goodsGroup;
+const Brand = db.brand;
+
+// 1. Get goods group name for current goods
+exports.getGoodsGroupName = (req, res) => {
+  const id = req.params.id;
+
+  db.sequelize.query(`SELECT gg.name FROM goodsgroups gg LEFT JOIN goods g ON gg.id = g.goods_group WHERE g.id = ${id}`, {
+    type: QueryTypes.SELECT,
+  })
+    .then(result => {
+      res.send({ name: `${result[0] ? result[0].name : 'NO_NAME_ERROR'}` });
+    })
+    .catch(err => {
+      res.status(500).send({
+        message: err.message || "Some error occurred while getting goodsgroup name."
+      });
+    });
+};
+
+// 2. Get whole goods group record for current goods (named replacements)
+exports.getGoodsGroup = (req, res) => {
+  const id = req.params.id;
+
+  db.sequelize.query('SELECT gg.* FROM goodsgroups gg LEFT JOIN goods g ON gg.id = g.goods_group WHERE g.id = :id', {
+    model: GoodsGroup,
+    mapToModel: true,
+    replacements: { id: id },
+    type: QueryTypes.SELECT,
+  })
+    .then(result => {
+      res.send(result[0] || {});
+    })
+    .catch(err => {
+      res.status(500).send({
+        message: err.message || "Some error occurred while getting goodsgroup."
+      });
+    });
+};
+
+// 3. Get brand of current goods (positional replacements)
+exports.getBrand = (req, res) => {
+  const id = req.params.id;
+
+  db.sequelize.query('SELECT b.* FROM brands b JOIN goods g ON b.id = g.brand_id WHERE g.id = ?', {
+    model: Brand,
+    mapToModel: true,
+    replacements: [id],
+    type: QueryTypes.SELECT,
+  })
+    .then(result => {
+      res.send(result[0] || {});
+    })
+    .catch(err => {
+      res.status(500).send({
+        message: err.message || "Some error occurred while getting brand."
+      });
+    });
+};
+
+// 4. Get the latest price of current goods
+exports.getCurrentPrice = (req, res) => {
+  const id = req.params.id;
+
+  db.sequelize.query(
+    'SELECT g.name, plg.price, pl.category, pl.date ' +
+    'FROM pricelistgoods plg ' +
+    'JOIN pricelists pl ON pl.id = plg.price_list ' +
+    'JOIN goods g ON g.id = plg.goods ' +
+    'WHERE plg.goods = :id ' +
+    'ORDER BY pl.date DESC LIMIT 1', {
+    replacements: { id: id },
+    type: QueryTypes.SELECT,
+  })
+    .then(result => {
+      if (result.length) res.send(result[0]);
+      else res.status(404).send({ message: `Price for goods id=${id} not found.` });
+    })
+    .catch(err => {
+      res.status(500).send({
+        message: err.message || "Some error occurred while getting price."
+      });
+    });
+};
+
+// 5. Find goods by sport type: /api/goods/search/bysport?sport=футбол
+exports.findBySport = (req, res) => {
+  const sport = req.query.sport || '';
+
+  db.sequelize.query('SELECT g.* FROM goods g WHERE g.sport_type ILIKE :sport ORDER BY g.name', {
+    model: Goods,
+    mapToModel: true,
+    replacements: { sport: `%${sport}%` },
+    type: QueryTypes.SELECT,
+  })
+    .then(result => {
+      res.send(result);
+    })
+    .catch(err => {
+      res.status(500).send({
+        message: err.message || "Some error occurred while searching goods."
+      });
+    });
+};

@@ -133,3 +133,31 @@ exports.deleteAll = (req, res) => {
       });
     });
 };
+
+// ===== ЛР12: нестандартные запросы =====
+const { QueryTypes } = require('sequelize');
+
+// 9. Goods count and price range by brand: /api/brands/:id/stats
+exports.getStats = (req, res) => {
+  const id = req.params.id;
+
+  db.sequelize.query(
+    'SELECT b.name, COUNT(DISTINCT g.id) AS goods_count, ' +
+    'MIN(plg.price) AS min_price, MAX(plg.price) AS max_price ' +
+    'FROM brands b ' +
+    'LEFT JOIN goods g ON g.brand_id = b.id ' +
+    'LEFT JOIN pricelistgoods plg ON plg.goods = g.id ' +
+    'WHERE b.id = :id ' +
+    'GROUP BY b.name', {
+    replacements: { id: id },
+    type: QueryTypes.SELECT,
+  })
+    .then(result => {
+      res.send(result[0] || {});
+    })
+    .catch(err => {
+      res.status(500).send({
+        message: err.message || "Some error occurred while getting brand stats."
+      });
+    });
+};

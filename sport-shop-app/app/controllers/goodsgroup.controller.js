@@ -133,3 +133,27 @@ exports.deleteAll = (req, res) => {
       });
     });
 };
+
+// ===== ЛР12: нестандартные запросы =====
+const { QueryTypes } = require('sequelize');
+const Goods = db.goods;
+
+// 6. Get all goods of the goods group: /api/goodsgroups/:id/goods
+exports.getGoods = (req, res) => {
+  const id = req.params.id;
+
+  db.sequelize.query('SELECT g.* FROM goods g WHERE g.goods_group = :id ORDER BY g.name', {
+    model: Goods,
+    mapToModel: true,
+    replacements: { id: id },
+    type: QueryTypes.SELECT,
+  })
+    .then(result => {
+      res.send(result);
+    })
+    .catch(err => {
+      res.status(500).send({
+        message: err.message || "Some error occurred while getting goods of group."
+      });
+    });
+};

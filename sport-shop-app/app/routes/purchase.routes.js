@@ -21,6 +21,12 @@ module.exports = app => {
   // Delete all Purchase
   router.delete("/", purchase.deleteAll);
 
+  // Состав чека: товары, количество, цена, сумма (ЛР12)
+  router.get("/:id/items", purchase.getItems);
+
+  // Итоговая сумма чека (ЛР12)
+  router.get("/:id/total", purchase.getTotal);
+
   app.use('/api/purchases', router);
   console.log('router for /api/purchases initialized');
 };

@@ -21,6 +21,9 @@ module.exports = app => {
   // Delete all GoodsGroup
   router.delete("/", goodsgroup.deleteAll);
 
+  // Получить все товары категории (ЛР12)
+  router.get("/:id/goods", goodsgroup.getGoods);
+
   app.use('/api/goodsgroups', router);
   console.log('router for /api/goodsgroups initialized');
 };

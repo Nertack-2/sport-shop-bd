@@ -21,6 +21,9 @@ module.exports = app => {
   // Delete all Brand
   router.delete("/", brand.deleteAll);
 
+  // Статистика бренда: число товаров, мин. и макс. цена (ЛР12)
+  router.get("/:id/stats", brand.getStats);
+
   app.use('/api/brands', router);
   console.log('router for /api/brands initialized');
 };

@@ -134,3 +134,56 @@ exports.deleteAll = (req, res) => {
       });
     });
 };
+
+// ===== ЛР12: нестандартные запросы =====
+const { QueryTypes } = require('sequelize');
+
+// 7. Get items of the purchase (receipt): /api/purchases/:id/items
+exports.getItems = (req, res) => {
+  const id = req.params.id;
+
+  db.sequelize.query(
+    'SELECT g.article, g.name, pg.amount, plg.price, (pg.amount * plg.price) AS sum ' +
+    'FROM purchasegoods pg ' +
+    'JOIN purchases p ON p.id = pg.purchase_id ' +
+    'JOIN goods g ON g.id = pg.goods ' +
+    'JOIN pricelistgoods plg ON plg.goods = pg.goods AND plg.price_list = p.price_list ' +
+    'WHERE pg.purchase_id = :id ' +
+    'ORDER BY g.name', {
+    replacements: { id: id },
+    type: QueryTypes.SELECT,
+  })
+    .then(result => {
+      res.send(result);
+    })
+    .catch(err => {
+      res.status(500).send({
+        message: err.message || "Some error occurred while getting purchase items."
+      });
+    });
+};
+
+// 8. Get total sum of the purchase: /api/purchases/:id/total
+exports.getTotal = (req, res) => {
+  const id = req.params.id;
+
+  db.sequelize.query(
+    'SELECT p.id, p.purchase_date, COALESCE(SUM(pg.amount * plg.price), 0) AS total ' +
+    'FROM purchases p ' +
+    'LEFT JOIN purchasegoods pg ON pg.purchase_id = p.id ' +
+    'LEFT JOIN pricelistgoods plg ON plg.goods = pg.goods AND plg.price_list = p.price_list ' +
+    'WHERE p.id = :id ' +
+    'GROUP BY p.id, p.purchase_date', {
+    replacements: { id: id },
+    type: QueryTypes.SELECT,
+  })
+    .then(result => {
+      if (result.length) res.send(result[0]);
+      else res.status(404).send({ message: `Purchase id=${id} not found.` });
+    })
+    .catch(err => {
+      res.status(500).send({
+        message: err.message || "Some error occurred while getting purchase total."
+      });
+    });
+};
